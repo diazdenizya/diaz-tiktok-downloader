@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131c">
+<title>DIAZ TikTok Downloader</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:#151a25;--muted:#9aa5b5;--blue:#438bff;--line:#273044}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#17284b 0,transparent 35%),var(--bg);color:#f5f7fb;font:15px/1.5 system-ui,Arial,sans-serif;min-height:100vh}
+main{width:min(720px,92%);margin:42px auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:26px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#438bff,#7b61ff);display:grid;place-items:center;font-weight:900;font-size:20px;letter-spacing:-1px}.brand small{color:var(--muted)}h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:0 0 8px}.sub{color:var(--muted);margin:0 0 24px}.panel{background:rgba(21,26,37,.96);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 55px #0005}.tabs{display:flex;gap:8px;margin-bottom:18px}.tab{border:1px solid var(--line);background:#101521;color:#cbd5e1;padding:10px 14px;border-radius:12px;cursor:pointer}.tab.active{background:#1d3762;border-color:#397de0;color:white}.drop{border:1.5px dashed #40516d;border-radius:17px;padding:28px 16px;text-align:center;background:#101521}.drop strong{display:block;font-size:16px}.drop p{color:var(--muted);margin:5px 0 15px}.btn{border:0;border-radius:12px;padding:12px 17px;background:var(--blue);color:white;font-weight:700;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}input[type=file]{display:none}video{width:100%;max-height:380px;background:#05070b;border-radius:14px;margin-top:16px}.field{width:100%;padding:13px 14px;background:#0e131d;border:1px solid var(--line);border-radius:12px;color:white;margin:8px 0 14px}.hint{font-size:13px;color:var(--muted)}.status{margin-top:15px;padding:12px;border-radius:12px;background:#101521;color:#cbd5e1;display:none}.status.show{display:block}.download{display:inline-block;margin-top:14px;text-decoration:none}.foot{color:#7f8a9b;font-size:12px;text-align:center;margin:20px 5px}.section{display:none}.section.active{display:block}.pill{display:inline-block;background:#1d2d49;color:#a9caff;padding:4px 9px;border-radius:99px;font-size:11px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<main>
+ <div class="brand"><div class="logo">D</div><div><b>DIAZ</b><br><small>TIKTOK DOWNLOADER</small></div></div>
+ <h1>Video tersimpan, kualitas tetap terjaga.</h1>
+ <p class="sub">Simpan salinan video milikmu atau video yang kamu punya izin untuk gunakan.</p>
+ <div class="panel">
+  <div class="tabs"><button class="tab active" data-tab="file">File video</button><button class="tab" data-tab="link">Tautan video</button></div>
+  <section id="file" class="section active">
+   <span class="pill">REKOMENDASI · FILE ASLI</span>
+   <div class="drop" id="drop">
+    <strong>Pilih video dari perangkat</strong>
+    <p>MP4, MOV, atau WebM · File diproses di perangkatmu</p>
+    <label class="btn" for="picker">Pilih video</label>
+    <input id="picker" type="file" accept="video/*">
+   </div>
+   <video id="preview" controls playsinline hidden></video>
+   <div id="fileStatus" class="status" aria-live="polite"></div>
+   <a id="save" class="btn download" download hidden>Unduh salinan video</a>
+   <p class="hint">Aplikasi menyimpan file asli tanpa mengubah resolusi atau menambahkan watermark. Hasil mengikuti kualitas file sumber.</p>
+  </section>
+  <section id="link" class="section">
+   <label for="url">Tautan TikTok</label>
+   <input class="field" id="url" type="url" placeholder="Tempel tautan video di sini">
+   <button class="btn" id="check">Periksa tautan</button>
+   <div id="linkStatus" class="status" aria-live="polite"></div>
+   <p class="hint">Versi ini tidak mengambil atau menghapus watermark dari server TikTok. Untuk mengunduh tanpa watermark, gunakan file asli milikmu atau minta salinan yang diizinkan dari kreatornya, lalu pilih tab “File video”.</p>
+  </section>
+ </div>
+ <p class="foot">DIAZ TikTok Downloader · Pemrosesan file dilakukan secara lokal di browser.</p>
+</main>
+<script>
+const tabs=document.querySelectorAll('.tab');
+tabs.forEach(t=>t.addEventListener('click',()=>{tabs.forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.section').forEach(s=>s.classList.toggle('active',s.id===t.dataset.tab));}));
+const picker=document.getElementById('picker'), preview=document.getElementById('preview'), save=document.getElementById('save'), fileStatus=document.getElementById('fileStatus');
+let currentUrl=null;
+function loadFile(f){
+ if(!f)return;
+ if(!f.type.startsWith('video/')){fileStatus.textContent='Pilih file video yang valid.';fileStatus.classList.add('show');return;}
+ if(currentUrl)URL.revokeObjectURL(currentUrl);
+ currentUrl=URL.createObjectURL(f);preview.src=currentUrl;preview.hidden=false;
+ save.href=currentUrl;save.download=f.name||'video.mp4';save.hidden=false;
+ fileStatus.textContent=`Video siap disimpan · ${(f.size/1024/1024).toFixed(1)} MB · ${f.type||'format video'}`;
+ fileStatus.classList.add('show');
+}
+picker.addEventListener('change',e=>loadFile(e.target.files[0]));
+const drop=document.getElementById('drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor='#438bff'}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor='#40516d'}));
+drop.addEventListener('drop',e=>loadFile(e.dataTransfer.files[0]));
+document.getElementById('check').addEventListener('click',()=>{
+ const v=document.getElementById('url').value.trim(), box=document.getElementById('linkStatus');
+ box.textContent=/^https?:\/\/(www\.)?(vm\.tiktok\.com|vt\.tiktok\.com|tiktok\.com)\//i.test(v)
+ ? 'Tautan TikTok terdeteksi. Aplikasi ini tidak dapat mengambil video langsung dari TikTok. Gunakan file asli atau salinan yang sudah diizinkan, lalu unggah melalui tab File video.'
+ : 'Masukkan tautan TikTok yang valid (https://www.tiktok.com/ atau vt.tiktok.com).';
+ box.classList.add('show');
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
